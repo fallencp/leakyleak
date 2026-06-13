@@ -1,0 +1,141 @@
+-- Fallen UI Rewrite (Framework Skeleton)
+-- Loadstring-ready version
+
+local Library = {}
+Library.Flags = {}
+
+Library.Theme = {
+    Accent = Color3.fromRGB(155,90,255),
+    Background = Color3.fromRGB(14,14,18),
+    Surface = Color3.fromRGB(20,20,26),
+    Text = Color3.fromRGB(235,235,240),
+    Muted = Color3.fromRGB(140,140,150)
+}
+
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = gethui and gethui() or game:GetService("CoreGui")
+
+local function Create(class, props)
+    local obj = Instance.new(class)
+    for k,v in pairs(props) do
+        obj[k] = v
+    end
+    return obj
+end
+
+function Library:GetFlag(name)
+    return self.Flags[name]
+end
+
+function Library:SetFlag(name, value)
+    self.Flags[name] = value
+end
+
+function Library:CreateWindow(options)
+    local Window = {}
+    local Tabs = {}
+
+    local ScreenGui = Create("ScreenGui", {
+        Name = "FallenRewrite",
+        Parent = CoreGui,
+        ResetOnSpawn = false
+    })
+
+    local Main = Create("Frame", {
+        Parent = ScreenGui,
+        Size = options.Size or UDim2.fromOffset(680,430),
+        Position = UDim2.new(.5,-340,.5,-215),
+        BackgroundColor3 = Library.Theme.Background,
+        BorderSizePixel = 0
+    })
+
+    local Sidebar = Create("Frame", {
+        Parent = Main,
+        Size = UDim2.fromOffset(120,430),
+        BackgroundColor3 = Library.Theme.Surface,
+        BorderSizePixel = 0
+    })
+
+    local Content = Create("Frame", {
+        Parent = Main,
+        Position = UDim2.fromOffset(120,0),
+        Size = UDim2.new(1,-120,1,0),
+        BackgroundTransparency = 1
+    })
+
+    function Window:Tab(tabOptions)
+        local TabObj = {}
+
+        local Page = Create("Frame", {
+            Parent = Content,
+            Size = UDim2.fromScale(1,1),
+            Visible = false,
+            BackgroundTransparency = 1
+        })
+
+        local Left = Create("Frame", {
+            Parent = Page,
+            Size = UDim2.new(.5,-6,1,0),
+            BackgroundTransparency = 1
+        })
+
+        local Right = Create("Frame", {
+            Parent = Page,
+            Position = UDim2.new(.5,6,0,0),
+            Size = UDim2.new(.5,-6,1,0),
+            BackgroundTransparency = 1
+        })
+
+        function TabObj:Section(secOptions)
+            local Section = {}
+
+            local ParentColumn = (secOptions.Side or "Left") == "Right" and Right or Left
+
+            Create("Frame", {
+                Parent = ParentColumn,
+                Size = UDim2.new(1,0,0,200),
+                BackgroundColor3 = Library.Theme.Surface,
+                BorderSizePixel = 0
+            })
+
+            function Section:Toggle(cfg)
+                Library.Flags[cfg.Flag] = cfg.Default or false
+                return self
+            end
+
+            function Section:Slider(cfg)
+                Library.Flags[cfg.Flag] = cfg.Default or cfg.Min
+                return self
+            end
+
+            function Section:Dropdown(cfg)
+                Library.Flags[cfg.Flag] = cfg.Default
+                return self
+            end
+
+            function Section:Colorpicker(cfg)
+                Library.Flags[cfg.Flag] = cfg.Default
+                return self
+            end
+
+            function Section:Keybind(cfg)
+                Library.Flags[cfg.Flag] = cfg.Default
+                return self
+            end
+
+            return Section
+        end
+
+        Tabs[#Tabs+1] = Page
+        if #Tabs == 1 then
+            Page.Visible = true
+        end
+
+        return TabObj
+    end
+
+    return Window
+end
+
+return Library
